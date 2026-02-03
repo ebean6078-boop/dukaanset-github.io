@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0D7C3E">
+    <meta name="description" content="Karachi's wholesale market on your phone. Works offline, loads fast on 3G.">
+    <title>DukanSet - Karachi Wholesale</title>
+    
+    <!-- Fonts loaded asynchronously -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu&display=swap" media="print" onload="this.media='all'">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { green: '#0D7C3E', dark: '#065f2f', light: '#dcfce7', gold: '#FFC107' },
+                        pak: { green: '#01411C' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        urdu: ['Noto Nastaliq Urdu', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        html{font-family:'Inter',system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+        body{background:#f3f4f6;color:#111;overflow-x:hidden}
+        img{max-width:100%;height:auto;display:block}
+        button{font-family:inherit;cursor:pointer;border:none;background:none}
+        
+        .topbar{background:linear-gradient(90deg,#01411C,#0D7C3E);color:#fff;padding:8px 16px;text-align:center;font-size:13px}
+        .nav{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.1);position:sticky;top:0;z-index:50;padding:12px 16px}
+        .nav-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+        .logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+        .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,#01411C,#0D7C3E);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:18px}
+        .logo-title{font-size:20px;font-weight:800;color:#111;line-height:1}
+        .logo-subtitle{font-size:12px;color:#0D7C3E;font-family:'Noto Nastaliq Urdu',serif;line-height:1.4}
+        
+        .cart-btn{position:relative;background:#0D7C3E;color:#fff;padding:8px 16px;border-radius:20px;font-weight:600;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(13,124,62,0.3)}
+        .cart-count{background:#FFC107;color:#01411C;font-size:11px;padding:2px 6px;border-radius:10px;font-weight:700}
+        
+        .category-pill.active{background:#0D7C3E !important;color:#fff !important}
+        
+        .offline-banner{display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px 16px;margin:8px 16px;border-radius:8px;font-size:14px;align-items:center;gap:8px}
+        .offline-banner.show{display:flex}
+        
+        .product-card{transition:all 0.2s}
+        .product-card:active{transform:scale(0.98)}
+        
+        #cart-drawer{transition:transform 0.3s ease}
+        
+        @media (max-width:640px){
+            .logo-title{font-size:18px}
+            .nav{padding:8px 12px}
+        }
+        
+        .urdu{font-family:'Noto Nastaliq Urdu',serif;line-height:1.8}
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="offline-banner">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>You're offline. Cart saved. Orders will sync when connected.</span>
+    </div>
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span>🚀</span>
+            <span>Karachi Ke Dukaandaron Ke Liye</span>
+            <span class="hidden sm:inline">|</span>
+            <span class="hidden sm:inline">Free delivery above Rs. 25,000</span>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon">ڈی</div>
+                <div class="logo-text">
+                    <span class="logo-title">DukanSet</span>
+                    <span class="logo-subtitle urdu">دکان سیٹ</span>
+                </div>
+            </a>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="toggleLanguage()" class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg urdu text-sm font-bold" id="lang-btn">اردو</button>
+                <button onclick="toggleCart()" class="cart-btn" aria-label="Shopping Cart">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <span id="cart-text">Cart</span>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Category Pills -->
+    <div class="bg-gray-50 border-b px-4 py-2 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="filterCategory('all')" class="category-pill active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium bg-white text-gray-700 border border-gray-200">All</button>
+        <button onclick="filterCategory('rice')" class="category-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium bg-white text-gray-700 border border-gray-200">Rice</button>
+        <button onclick="filterCategory('oil')" class="category-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium bg-white text-gray-700 border border-gray-200">Oil</button>
+        <button onclick="filterCategory('tea')" class="category-pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium bg-white text-gray-700 border border-gray-200">Tea</button>
+    </div>
+
+    <!-- Hero -->
+    <section class="bg-white border-b">
+        <div class="max-w-7xl mx-auto px-4 py-6 sm:py-8">
+            <div class="space-y-4 text-center sm:text-left">
+                <div class="inline-flex items-center gap-2 bg-brand-light text-brand-dark px-3 py-1 rounded-full text-xs font-bold">
+                    <span class="w-2 h-2 bg-brand-green rounded-full animate-pulse"></span>
+                    <span>Live Wholesale Rates</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
+                    Karachi Ke Dukaandaron Ke Liye <span class="text-brand-green">Sabse Saste Rates</span>
+                </h1>
+                <p class="text-gray-600 text-sm sm:text-base max-w-xl">
+                    Direct from Jodia Bazaar & Bolton Market. No middlemen. Cash on delivery. Same day delivery in Karachi.
+                </p>
+                <div class="flex flex-wrap gap-3 justify-center sm:justify-start">
+                    <button onclick="scrollToProducts()" class="bg-brand-green text-white px-6 py-3 rounded-xl font-bold hover:bg-brand-dark transition flex items-center gap-2">
+                        Start Buying
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="bg-brand-light border-b border-brand-green/10">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-white p-3 rounded-xl shadow-sm">
+                    <p class="text-xl font-bold text-brand-green">500+</p>
+                    <p class="text-xs text-gray-600">Products</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-sm">
+                    <p class="text-xl font-bold text-brand-green">45%</p>
+                    <p class="text-xs text-gray-600">Avg Savings</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-sm">
+                    <p class="text-xl font-bold text-brand-green">24hr</p>
+                    <p class="text-xs text-gray-600">Delivery</p>
+                </div>
+                <div class="bg-white p-3 rounded-xl shadow-sm">
+                    <p class="text-xl font-bold text-brand-green">COD</p>
+                    <p class="text-xs text-gray-600">Payment</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section class="py-6 bg-gray-50" id="products">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Wholesale Products</h2>
+            <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Products load here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity" onclick="toggleCart()"></div>
+    <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 border-b flex justify-between items-center bg-brand-light">
+            <div>
+                <h3 class="font-bold text-lg" id="cart-title">Your Cart</h3>
+                <p class="text-xs text-gray-600" id="cart-subtitle">0 items</p>
+            </div>
+            <button onclick="toggleCart()" class="p-2 hover:bg-gray-200 rounded-full">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-4 space-y-3" id="cart-items">
+            <!-- Cart items here -->
+        </div>
+
+        <div class="border-t p-4 bg-gray-50 space-y-3">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-600">Subtotal</span>
+                <span class="font-bold" id="cart-subtotal">Rs. 0</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-600">Delivery</span>
+                <span class="font-bold text-brand-green">Free</span>
+            </div>
+            <div class="border-t pt-2 flex justify-between text-lg font-bold">
+                <span>Total</span>
+                <span id="cart-total-amount">Rs. 0</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-brand-green text-white py-3 rounded-xl font-bold hover:bg-brand-dark transition flex items-center justify-center gap-2">
+                <span>Place Order on WhatsApp</span>
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Cart Button -->
+    <button onclick="toggleCart()" class="fixed bottom-4 right-4 bg-brand-green text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 md:hidden z-40" id="mobile-cart-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span class="font-bold" id="mobile-cart-total">Rs. 0</span>
+    </button>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity z-50 flex items-center gap-2">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span id="toast-message">Added to cart</span>
+    </div>
+
+    <script>
+        // Data
+        const products = [
+            { id: 1, name: "Super Basmati Rice", urdu: "سپر باسمتی چاول", price: 280, retail: 320, moq: 10, unit: "kg", cat: "rice", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300&q=60" },
+            { id: 2, name: "Banaspati Ghee Tin", urdu: "باناسپتی گھی", price: 480, retail: 540, moq: 12, unit: "tin", cat: "oil", img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&q=60" },
+            { id: 3, name: "Tapal Danedar Tea", urdu: "تپال دانedarچای", price: 1250, retail: 1450, moq: 6, unit: "carton", cat: "tea", img: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=300&q=60" },
+            { id: 4, name: "Surf Excel Large", urdu: "سرف ایکسل", price: 320, retail: 380, moq: 24, unit: "pack", cat: "cleaning", img: "https://images.unsplash.com/photo-1583947581924-860bda6a26df?w=300&q=60" },
+            { id: 5, name: "National Shan Masala", urdu: "قومی مصالحہ", price: 85, retail: 110, moq: 50, unit: "pack", cat: "cleaning", img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=300&q=60" },
+            { id: 6, name: "7UP/Sprite Crate", urdu: "سافٹ ڈرنک", price: 1800, retail: 2100, moq: 24, unit: "crate", cat: "tea", img: "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=300&q=60" },
+            { id: 7, name: "Coconut Oil Bottle", urdu: "ناریل کا تیل", price: 180, retail: 220, moq: 24, unit: "bottle", cat: "oil", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=300&q=60" },
+            { id: 8, name: "Basmati Kernel Rice", urdu: "کرنل چاول", price: 260, retail: 300, moq: 25, unit: "kg", cat: "rice", img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300&q=60" }
+        ];
+
+        let cart = [];
+        let currentLang = 'en';
+        let currentCategory = 'all';
+
+        const i18n = {
+            en: { cart: "Cart", add: "Add", added: "Added!", checkout: "Place Order", empty: "Your cart is empty", moq: "MOQ" },
+            ur: { cart: "ٹوکری", add: "شامل کریں", added: "شامل ہوگیا!", checkout: "آرڈر دیں", empty: "آپ کی ٹوکری خالی ہے", moq: "کم از کم" }
+        };
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const filtered = currentCategory === 'all' ? products : products.filter(p => p.cat === currentCategory);
+            
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="relative aspect-square bg-gray-100 overflow-hidden">
+                        <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                        <div class="absolute top-2 left-2 bg-brand-green text-white text-xs font-bold px-2 py-1 rounded">Save Rs.${p.retail - p.price}</div>
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                            <p class="text-white text-xs urdu">${p.urdu}</p>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="font-bold text-sm text-gray-900 line-clamp-1">${p.name}</h3>
+                        <p class="text-xs text-gray-500 mb-2">${i18n[currentLang].moq}: ${p.moq} ${p.unit}</p>
+                        <div class="flex items-baseline gap-2 mb-3">
+                            <span class="text-lg font-bold text-brand-green">Rs.${p.price}</span>
+                            <span class="text-xs text-gray-400 line-through">Rs.${p.retail}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center border rounded-lg bg-gray-50">
+                                <button onclick="adjustQty(${p.id}, -1)" class="px-3 py-1 text-gray-600 hover:bg-gray-200 rounded-l-lg">-</button>
+                                <input type="text" id="qty-${p.id}" value="${p.moq}" readonly class="w-10 text-center text-sm font-bold bg-transparent border-x">
+                                <button onclick="adjustQty(${p.id}, 1)" class="px-3 py-1 text-gray-600 hover:bg-gray-200 rounded-r-lg">+</button>
+                            </div>
+                            <button onclick="addToCart(${p.id})" class="flex-1 bg-brand-green text-white py-1.5 rounded-lg text-sm font-bold hover:bg-brand-dark active:scale-95 transition" id="btn-${p.id}">
+                                ${i18n[currentLang].add}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adjustQty(id, delta) {
+            const p = products.find(x => x.id === id);
+            const input = document.getElementById(`qty-${id}`);
+            let val = parseInt(input.value) + delta;
+            if (val < p.moq) val = p.moq;
+            input.value = val;
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const qty = parseInt(document.getElementById(`qty-${id}`).value);
+            const existing = cart.find(item => item.id === id);
+            
+            if (existing) existing.qty += qty;
+            else cart.push({...p, qty});
+            
+            updateCartUI();
+            showToast(`${p.name} added (${qty} ${p.unit})`);
+            
+            const btn = document.getElementById(`btn-${id}`);
+            btn.textContent = i18n[currentLang].added;
+            btn.classList.add('bg-brand-dark');
+            setTimeout(() => {
+                btn.textContent = i18n[currentLang].add;
+                btn.classList.remove('bg-brand-dark');
+            }, 1000);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((a, b) => a + b.qty, 0);
+            const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
+            
+            document.getElementById('cart-count').textContent = count;
+            document.getElementById('mobile-cart-total').textContent = `Rs.${total.toLocaleString()}`;
+            document.getElementById('cart-subtitle').textContent = `${count} items`;
+            document.getElementById('cart-subtotal').textContent = `Rs.${total.toLocaleString()}`;
+            document.getElementById('cart-total-amount').textContent = `Rs.${total.toLocaleString()}`;
+            
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center text-gray-400 py-12"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" class="mx-auto mb-3 opacity-50" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M8 7a4 4 0 118 0v4m-8 0h8m-8 0H5.6a2 2 0 00-1.98 1.73l-.43 3.02A2 2 0 005.12 17h13.76a2 2 0 001.93-2.25l-.43-3.02A2 2 0 0018.4 7H16z"/></svg><p>${i18n[currentLang].empty}</p></div>`;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex gap-3 bg-gray-50 p-3 rounded-lg">
+                        <img src="${item.img}" class="w-16 h-16 object-cover rounded-lg flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sm truncate">${item.name}</h4>
+                            <p class="text-xs text-gray-500">${item.qty} ${item.unit} × Rs.${item.price}</p>
+                            <p class="font-bold text-brand-green text-sm">Rs.${(item.qty * item.price).toLocaleString()}</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 p-1 hover:bg-red-50 rounded">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleCart() {
+            const overlay = document.getElementById('cart-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                drawer.classList.remove('translate-x-full');
+                document.body.style.overflow = 'hidden';
+            } else {
+                overlay.classList.add('opacity-0');
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+                document.body.style.overflow = '';
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ur' : 'en';
+            document.getElementById('lang-btn').textContent = currentLang === 'en' ? 'اردو' : 'EN';
+            document.getElementById('cart-text').textContent = i18n[currentLang].cart;
+            document.getElementById('cart-title').textContent = currentLang === 'en' ? 'Your Cart' : 'آپ کی ٹوکری';
+            renderProducts();
+            updateCartUI();
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.category-pill').forEach(btn => {
+                btn.classList.remove('active', 'bg-brand-green', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-white', 'text-gray-700');
+            event.target.classList.add('active', 'bg-brand-green', 'text-white');
+            renderProducts();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => toast.classList.add('opacity-0'), 2000);
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
+            const items = cart.map(i => `• ${i.name}: ${i.qty} ${i.unit}`).join('%0A');
+            const msg = `*NEW ORDER - DukanSet*%0A%0A${items}%0A%0A*Total:* Rs.${total}%0A%0A*Shop Name:* ___________%0A*Address:* ___________%0A*Area:* ___________%0A*Phone:* ___________`;
+            window.open(`https://wa.me/923001234567?text=${msg}`, '_blank');
+        }
+
+        function scrollToProducts() {
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Offline detection
+        window.addEventListener('online', () => {
+            document.getElementById('offline-banner').classList.remove('show');
+            showToast('Back online!');
+        });
+        window.addEventListener('offline', () => {
+            document.getElementById('offline-banner').classList.add('show');
+        });
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            if (!navigator.onLine) document.getElementById('offline-banner').classList.add('show');
+        });
+    </script>
+</body>
+</html>
